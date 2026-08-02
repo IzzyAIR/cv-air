@@ -1,0 +1,125 @@
+---
+import "../styles/v2.css";
+import { getSiteMeta } from "../services";
+import { LANGUAGES, type Lang } from "../i18n";
+import { v2Href } from "../components/v2/ui";
+import {
+  SITE_URL,
+  SITE_NAME,
+  TWITTER_HANDLE,
+  OG_IMAGE,
+  OG_IMAGE_WIDTH,
+  OG_IMAGE_HEIGHT,
+  LOCALE_MAP,
+  absoluteUrl,
+} from "../consts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const meta = getSiteMeta(lang);
+const canonical = absoluteUrl(v2Href(lang));
+const ogImageUrl = absoluteUrl(OG_IMAGE);
+---
+
+<!doctype html>
+<html lang={lang} translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{meta.title}</title>
+
+    <meta name="description" content={meta.description} />
+    <meta name="author" content={meta.author} />
+    <meta name="keywords" content={meta.keywords} />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="canonical" href={canonical} />
+    {
+      LANGUAGES.map(({ code }) => (
+        <link
+          rel="alternate"
+          hreflang={LOCALE_MAP[code].replace("_", "-")}
+          href={absoluteUrl(v2Href(code))}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={absoluteUrl(v2Href("en"))} />
+
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="izzyAIR" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+
+    <meta property="og:title" content={meta.ogTitle} />
+    <meta property="og:description" content={meta.ogDescription} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={meta.ogLocale} />
+    {
+      LANGUAGES.filter((l) => l.code !== lang).map(({ code }) => (
+        <meta property="og:locale:alternate" content={LOCALE_MAP[code]} />
+      ))
+    }
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />
+    <meta property="og:image:alt" content={meta.author} />
+    <meta property="profile:first_name" content="Izzatilla" />
+    <meta property="profile:last_name" content="Aliev" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={meta.twitterTitle} />
+    <meta name="twitter:description" content={meta.twitterDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={meta.author} />
+    <meta name="twitter:creator" content={TWITTER_HANDLE} />
+    <meta name="twitter:site" content={TWITTER_HANDLE} />
+
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(meta.jsonLd)}
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        url: SITE_URL,
+        name: SITE_NAME,
+        inLanguage: LOCALE_MAP[lang].replace("_", "-"),
+        author: { "@type": "Person", name: meta.author },
+      })}
+    />
+
+    <script is:inline>
+      // Runs before first paint: a stored choice must not flash the other theme.
+      // No stored choice means the system preference stays in charge.
+      try {
+        const saved = localStorage.getItem("v2-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
