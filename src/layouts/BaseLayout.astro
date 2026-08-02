@@ -10,7 +10,7 @@ import {
   OG_IMAGE_WIDTH,
   OG_IMAGE_HEIGHT,
   LOCALE_MAP,
-  pathFor,
+  v1PathFor,
   absoluteUrl,
 } from "../consts";
 
@@ -26,7 +26,8 @@ const meta = getSiteMeta(lang);
 const finalTitle = title ?? meta.title;
 const finalDescription = description ?? meta.description;
 
-const canonical = absoluteUrl(pathFor(lang));
+// BaseLayout now only serves the archived v1 design at /v1.
+const canonical = absoluteUrl(v1PathFor(lang));
 const ogImageUrl = absoluteUrl(OG_IMAGE);
 const robotsContent = noindex
   ? "noindex, nofollow"
@@ -49,14 +50,14 @@ const robotsContent = noindex
         <link
           rel="alternate"
           hreflang={LOCALE_MAP[code].replace("_", "-")}
-          href={absoluteUrl(pathFor(code))}
+          href={absoluteUrl(v1PathFor(code))}
         />
       ))
     }
     <link
       rel="alternate"
       hreflang="x-default"
-      href={absoluteUrl(pathFor("en"))}
+      href={absoluteUrl(v1PathFor("en"))}
     />
     <meta
       name="viewport"
